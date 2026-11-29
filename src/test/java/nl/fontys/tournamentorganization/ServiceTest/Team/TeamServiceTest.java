@@ -237,7 +237,7 @@ class TeamServiceTest {
     @Test
     void joinTeam_shouldSuccessfullyJoinTeam_withCorrectInformation() {
         // Arrange
-        JoinTeamRequestDTO joinTeamRequestDTO = createValidJoinTeamRequestDTO()
+        JoinTeamRequestDTO joinTeamRequestDTO = createValidJoinTeamRequestDTO();
 
         when(userRepository.findById(user.getId()))
                 .thenReturn(Optional.of(user));
@@ -258,7 +258,7 @@ class TeamServiceTest {
     @Test
     void joinTeam_whenUserDoesNotExist_shouldThrowException() {
         // Arrange
-        JoinTeamRequestDTO dto = createValidJoinTeamRequestDTO()
+        JoinTeamRequestDTO dto = createValidJoinTeamRequestDTO();
 
         when(userRepository.findById(user.getId()))
                 .thenReturn(Optional.empty());

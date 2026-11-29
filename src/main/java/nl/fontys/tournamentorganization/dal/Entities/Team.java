@@ -34,9 +34,11 @@ public class Team {
     }
 
     public Team(String teamName,
-                      Users teamCaptain,
-                      List<Users> teamMembers) {
+                String inviteCode,
+                Users teamCaptain,
+                List<Users> teamMembers) {
         this.teamName = teamName;
+        this.inviteCode = inviteCode;
         this.teamCaptain = teamCaptain;
         this.teamMembers = new ArrayList<>(teamMembers);
     }
@@ -55,6 +57,10 @@ public class Team {
 
     public List<Users> getTeamMembers() {
         return teamMembers;
+    }
+
+    public void setInviteCode(String inviteCode) {
+        this.inviteCode = inviteCode;
     }
 
     public void addMember(Users user) {

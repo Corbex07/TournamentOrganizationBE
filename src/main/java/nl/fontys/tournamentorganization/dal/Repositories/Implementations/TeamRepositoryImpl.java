@@ -12,6 +12,7 @@ import nl.fontys.tournamentorganization.dal.Repositories.Jpa.JpaTeamRepository;
 import nl.fontys.tournamentorganization.dal.Repositories.Jpa.JpaUserRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -63,5 +64,18 @@ public class TeamRepositoryImpl implements TeamRepository {
                 );
 
         team.addMember(user);
+    }
+
+    @Override
+    public Optional<TeamDomain> findById(Long id) {
+        return jpaRepository.findById(id).map(teamMapper::toDomain);
+    }
+
+    @Override
+    public List<TeamDomain> findAll() {
+        return jpaRepository.findAll()
+                .stream()
+                .map(teamMapper::toDomain)
+                .toList();
     }
 }

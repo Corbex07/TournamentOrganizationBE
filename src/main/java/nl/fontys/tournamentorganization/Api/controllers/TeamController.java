@@ -24,7 +24,7 @@ public class TeamController {
         this.teamService = teamService;
     }
 
-    @PostMapping
+    @PostMapping("/join")
     public ResponseEntity<?> JoinTeam(
             @Valid @RequestBody JoinTeamRequestDTO request,
             @AuthenticationPrincipal Jwt jwt) {
@@ -32,7 +32,7 @@ public class TeamController {
 
         teamService.joinTeam(request, userId);
 
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     @PostMapping
