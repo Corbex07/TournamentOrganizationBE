@@ -20,6 +20,10 @@ public class Users {
     @Column(name = "passwordhash")
     private String passwordHash;
 
+    @ManyToOne
+    @JoinColumn(name = "team_id")
+    private Team team;
+
     public Users() {
     }
 
@@ -43,5 +47,9 @@ public class Users {
         return passwordHash;
     }
 
+    public Team getTeam() { return team; }
+
     public void setId(Long id) { this.id = id; }
+
+    public void setTeam(Team team) { this.team = team; }
 }

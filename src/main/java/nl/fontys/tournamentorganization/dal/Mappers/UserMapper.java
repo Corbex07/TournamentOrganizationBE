@@ -8,12 +8,18 @@ import org.springframework.stereotype.Component;
 public class UserMapper {
 
     public UserDomain toDomain(Users entity) {
-        return new UserDomain(
+        UserDomain domain = new UserDomain(
                 entity.getId(),
                 entity.getUsername(),
                 entity.getEmail(),
                 entity.getPasswordHash()
         );
+
+        if (entity.getTeam() != null) {
+            domain.setTeamId(entity.getTeam().getTeamId());
+        }
+
+        return domain;
     }
 
     public Users toEntity(UserDomain domain) {

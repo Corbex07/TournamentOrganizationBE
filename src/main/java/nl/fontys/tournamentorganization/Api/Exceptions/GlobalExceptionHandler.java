@@ -59,10 +59,48 @@ public class GlobalExceptionHandler {
                 HttpStatus.NOT_FOUND,
                 ex.getMessage()
         );
-
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(problem);
     }
+
+    @ExceptionHandler(TeamNotFoundException.class)
+    public  ResponseEntity<ProblemDetail> handleNotFound(
+            TeamNotFoundException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND,
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(problem);
+    }
+
+    @ExceptionHandler(UserAlreadyInTeamException.class)
+    public  ResponseEntity<ProblemDetail> handleNotFound(
+            UserAlreadyInTeamException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(problem);
+    }
+
+
+    @ExceptionHandler(TeamFullException.class)
+    public  ResponseEntity<ProblemDetail> handleNotFound(
+            TeamFullException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(problem);
+    }
+
+
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> handleGeneral(
