@@ -3,6 +3,7 @@ package nl.fontys.tournamentorganization.Api.controllers;
 import jakarta.validation.Valid;
 import nl.fontys.tournamentorganization.Api.DTOs.Team.CreateTeamRequestDTO;
 import nl.fontys.tournamentorganization.Api.DTOs.Team.JoinTeamRequestDTO;
+import nl.fontys.tournamentorganization.Api.DTOs.Team.TeamResponseDTO;
 import nl.fontys.tournamentorganization.Api.DTOs.Tournament.CreateTournamentRequestDTO;
 import nl.fontys.tournamentorganization.bll.services.TeamService;
 import org.springframework.http.HttpStatus;
@@ -44,5 +45,20 @@ public class TeamController {
         teamService.createTeam(request, userId);
 
         return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<TeamResponseDTO> getMyTeam(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = Long.valueOf(Objects.requireNonNull(jwt.getSubject()));
+
+        TeamResponseDTO team = teamService.getMyTeam(userId);
+
+        if (team == null) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(team);
     }
 }

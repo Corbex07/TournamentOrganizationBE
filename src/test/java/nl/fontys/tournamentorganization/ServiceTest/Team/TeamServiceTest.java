@@ -170,7 +170,7 @@ class TeamServiceTest {
         CreateTeamRequestDTO createTeamRequestDTO =
                 createValidCreateTeamRequestDTO();
 
-        captain.setTeamId(2L);
+        captain.setTeamId(team.getTeamId());
 
         when(userRepository.findById(1L))
                 .thenReturn(Optional.of(captain));
@@ -321,7 +321,7 @@ class TeamServiceTest {
         // Arrange
         JoinTeamRequestDTO dto = createValidJoinTeamRequestDTO();
 
-        user.setTeamId(99L);
+        user.setTeamId(team.getTeamId());
 
         when(userRepository.findById(user.getId()))
                 .thenReturn(Optional.of(user));

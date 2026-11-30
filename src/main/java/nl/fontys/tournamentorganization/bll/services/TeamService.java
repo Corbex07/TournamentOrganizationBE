@@ -3,6 +3,7 @@ package nl.fontys.tournamentorganization.bll.services;
 import jakarta.transaction.Transactional;
 import nl.fontys.tournamentorganization.Api.DTOs.Team.CreateTeamRequestDTO;
 import nl.fontys.tournamentorganization.Api.DTOs.Team.JoinTeamRequestDTO;
+import nl.fontys.tournamentorganization.Api.DTOs.Team.TeamResponseDTO;
 import nl.fontys.tournamentorganization.Api.DTOs.Tournament.CreateTournamentRequestDTO;
 import nl.fontys.tournamentorganization.Api.Exceptions.TeamFullException;
 import nl.fontys.tournamentorganization.Api.Exceptions.TeamNotFoundException;
@@ -65,7 +66,10 @@ public class TeamService {
 
         teamDomain.getTeamMembers().add(captain);
 
-        teamRepository.save(teamDomain);
+        TeamDomain savedTeam = teamRepository.save(teamDomain);
+
+        captain.setTeamId(savedTeam.getTeamId());
+        userRepository.save(captain);
     }
 
     @Transactional
@@ -91,6 +95,24 @@ public class TeamService {
         }
 
         teamRepository.addMember(team.getInviteCode(), userId);
+    }
+
+    public TeamResponseDTO getMyTeam(Long id)
+    {
+        UserDomain userDomain = userRepository.findById(id)
+                .orElseThrow(() ->
+                        new UserNotFoundException(id)
+                );
+
+        if (userDomain.getTeamId() == null) {
+            return null;
+        }
+
+        TeamDomain teamDomain = teamRepository.findById(userDomain.getTeamId())
+                .orElseThrow(TeamNotFoundException::new);
+        return teamDtoMapper.toResponseDTO(teamDomain);
+
+
     }
 
     private String generateInviteCode() {
