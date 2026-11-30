@@ -95,6 +95,7 @@ jobs:
         env:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
           GHCR_USER: ${{ github.actor }}
           IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
 
