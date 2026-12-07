@@ -123,6 +123,13 @@ class TeamServiceTest {
         when(teamDtoMapper.toTeamDomain(createTeamRequestDTO))
                 .thenReturn(mappedTeam);
 
+        when(teamRepository.save(any(TeamDomain.class)))
+                .thenAnswer(invocation -> {
+                    TeamDomain team = invocation.getArgument(0);
+                    team.setTeamId(1L);
+                    return team;
+                });
+
         // Act
         teamService.createTeam(createTeamRequestDTO, 1L);
 
@@ -208,6 +215,13 @@ class TeamServiceTest {
 
         when(teamRepository.existsByInviteCode(anyString()))
                 .thenReturn(true, false);
+
+        when(teamRepository.save(any(TeamDomain.class)))
+                .thenAnswer(invocation -> {
+                    TeamDomain team = invocation.getArgument(0);
+                    team.setTeamId(1L);
+                    return team;
+                });
 
         // Act
         teamService.createTeam(dto, 1L);

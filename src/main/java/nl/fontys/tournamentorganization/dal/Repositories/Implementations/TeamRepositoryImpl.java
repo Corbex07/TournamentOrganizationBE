@@ -78,4 +78,5 @@ public class TeamRepositoryImpl implements TeamRepository {
                 .map(teamMapper::toDomain)
                 .toList();
     }
+
 }

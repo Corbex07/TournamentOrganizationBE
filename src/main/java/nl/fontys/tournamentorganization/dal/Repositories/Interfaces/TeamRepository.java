@@ -18,4 +18,5 @@ public interface TeamRepository {
     Optional<TeamDomain> findById(Long id);
 
     List<TeamDomain> findAll();
+
 }

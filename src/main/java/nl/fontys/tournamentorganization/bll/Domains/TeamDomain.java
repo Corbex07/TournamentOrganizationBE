@@ -1,5 +1,8 @@
 package nl.fontys.tournamentorganization.bll.Domains;
 
+import nl.fontys.tournamentorganization.bll.enums.TeamStatus;
+
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -11,12 +14,14 @@ public class TeamDomain {
     private UserDomain teamCaptain;
     private String inviteCode;
     private List<UserDomain> teamMembers;
+    private TeamStatus status = TeamStatus.Active;
+    private LocalDateTime disbandedAt;
 
     public TeamDomain(Long teamId,
                       String teamName,
                       UserDomain teamCaptain,
                       String inviteCode,
-                      List<UserDomain> teamMembers) {
+                      List<UserDomain> teamMembers){
         this.teamId = teamId;
         this.teamName = teamName;
         this.teamCaptain = teamCaptain;
@@ -67,4 +72,23 @@ public class TeamDomain {
                 .anyMatch(member -> Objects.equals(member.getId(), userId));
     }
 
+    public void setStatus(TeamStatus teamStatus) {
+        this.status = teamStatus;
+    }
+
+    public void setDisbandedAt(LocalDateTime disbandedAt) {
+        this.disbandedAt = disbandedAt;
+    }
+
+    public TeamStatus getStatus() {
+        return status;
+    }
+
+    public LocalDateTime getDisbandedAt() {
+        return disbandedAt;
+    }
+
+    public void setTeamId(Long teamId) {
+        this.teamId = teamId;
+    }
 }

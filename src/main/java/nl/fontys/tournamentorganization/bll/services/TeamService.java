@@ -14,13 +14,18 @@ import nl.fontys.tournamentorganization.Api.Mappers.UserDtoMapper;
 import nl.fontys.tournamentorganization.bll.Domains.TeamDomain;
 import nl.fontys.tournamentorganization.bll.Domains.TournamentDomain;
 import nl.fontys.tournamentorganization.bll.Domains.UserDomain;
+import nl.fontys.tournamentorganization.bll.enums.TeamStatus;
 import nl.fontys.tournamentorganization.bll.enums.TournamentStatus;
+import nl.fontys.tournamentorganization.dal.Entities.Users;
 import nl.fontys.tournamentorganization.dal.Repositories.Interfaces.TeamRepository;
 import nl.fontys.tournamentorganization.dal.Repositories.Interfaces.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Service
 public class TeamService {
@@ -44,7 +49,7 @@ public class TeamService {
         this.teamRepository = teamRepository;
     }
 
-
+    @Transactional
     public void createTeam(CreateTeamRequestDTO dto, Long captainId) {
 
         UserDomain captain = userRepository.findById(captainId)
@@ -134,6 +139,50 @@ public class TeamService {
         } while (teamRepository.existsByInviteCode(code));
 
         return code;
+    }
+
+    @Transactional
+    public void leaveTeam(String userId) {
+
+        Long id = Long.parseLong(userId);
+
+        UserDomain user = userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
+
+        if (user.getTeamId() == null) {
+            throw new IllegalStateException("User is not in a team");
+        }
+
+        TeamDomain teamDomain = teamRepository.findById(user.getTeamId())
+                .orElseThrow(TeamNotFoundException::new);
+
+        if (Objects.equals(teamDomain.getTeamCaptain().getId(), id)) {
+            disbandTeam(teamDomain);
+            return;
+        }
+
+        teamDomain.getTeamMembers()
+                .removeIf(member -> Objects.equals(member.getId(), id));
+
+        user.setTeamId(null);
+
+        userRepository.save(user);
+        teamRepository.save(teamDomain);
+    }
+
+    private void disbandTeam(TeamDomain teamDomain) {
+
+        for (UserDomain member : teamDomain.getTeamMembers()) {
+            member.setTeamId(null);
+            userRepository.save(member);
+        }
+
+        teamDomain.getTeamMembers().clear();
+
+        teamDomain.setStatus(TeamStatus.Disbanded);
+        teamDomain.setDisbandedAt(LocalDateTime.now());
+
+        teamRepository.save(teamDomain);
     }
 
     private boolean isFull(TeamDomain teamDomain) {

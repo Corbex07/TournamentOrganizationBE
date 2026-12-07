@@ -5,6 +5,7 @@ import nl.fontys.tournamentorganization.dal.Repositories.Jpa.JpaTournamentReposi
 import nl.fontys.tournamentorganization.dal.Repositories.Jpa.JpaUserRepository;
 import nl.fontys.tournamentorganization.dal.Entities.Tournament;
 import nl.fontys.tournamentorganization.dal.Entities.Users;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -19,11 +20,15 @@ public class DatabaseSeeder implements CommandLineRunner {
 
     private final JpaTournamentRepository tournamentRepository;
 
+    private final PasswordEncoder passwordEncoder;
+
+
     public DatabaseSeeder(
             JpaUserRepository userRepository,
-            JpaTournamentRepository tournamentRepository) {
+            JpaTournamentRepository tournamentRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.tournamentRepository = tournamentRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -34,21 +39,21 @@ public class DatabaseSeeder implements CommandLineRunner {
         }
 
         Users organiser1 = new Users(
-                "organiser1",
-                "organiser1@test.com",
-                "password"
+                "testUser1",
+                "test@gmail.com",
+                passwordEncoder.encode("password")
         );
 
         Users organiser2 = new Users(
-                "organiser2",
-                "organiser2@test.com",
-                "password"
+                "testUser2",
+                "test2@gmail.com",
+                passwordEncoder.encode("password")
         );
 
         Users player1 = new Users(
                 "player1",
                 "player1@test.com",
-                "password"
+                passwordEncoder.encode("password")
         );
 
         userRepository.save(organiser1);

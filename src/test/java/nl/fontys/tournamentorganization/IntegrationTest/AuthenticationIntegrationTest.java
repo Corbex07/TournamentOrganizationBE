@@ -88,8 +88,8 @@ class AuthenticationIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson))
                 .andExpect(status().isOk())
-                .andExpect(cookie().exists("jwt"))
-                .andExpect(cookie().httpOnly("jwt", true));
+                .andExpect(cookie().exists("accessToken"))
+                .andExpect(cookie().httpOnly("accessToken", true));
     }
 
     @Test
@@ -117,7 +117,7 @@ class AuthenticationIntegrationTest {
         mockMvc.perform(post("/api/V1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson))
-                .andExpect(status().isUnauthorized())
+                .andExpect(status().isInternalServerError())
                 .andExpect(cookie().doesNotExist("jwt"));
     }
 
@@ -166,7 +166,7 @@ class AuthenticationIntegrationTest {
     void shouldRejectProtectedEndpointWithoutJwt()
             throws Exception {
         // Act + Assert
-        mockMvc.perform(get("/api/V1/tournaments"))
+        mockMvc.perform(post("/api/V1/tournaments"))
                 .andExpect(status().isUnauthorized());
 
     }

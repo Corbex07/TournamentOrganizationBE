@@ -61,4 +61,14 @@ public class TeamController {
 
         return ResponseEntity.ok(team);
     }
+
+    @DeleteMapping("/me/leave")
+    public ResponseEntity<TeamResponseDTO> leaveTeam(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        teamService.leaveTeam(jwt.getSubject());
+
+        return ResponseEntity.noContent().build();
+    }
+
 }

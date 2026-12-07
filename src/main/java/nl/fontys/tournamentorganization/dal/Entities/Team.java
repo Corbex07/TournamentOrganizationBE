@@ -2,8 +2,10 @@
 package nl.fontys.tournamentorganization.dal.Entities;
 
 import jakarta.persistence.*;
+import nl.fontys.tournamentorganization.bll.enums.TeamStatus;
 import org.springframework.security.core.userdetails.User;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,13 +24,20 @@ public class Team {
     @Column(unique = true, nullable = false, length = 10)
     private String inviteCode;
 
-    @OneToOne
-    @JoinColumn(name = "captain_id", nullable = false, unique = true)
+    @ManyToOne
+    @JoinColumn(name = "captain_id", nullable = false)
     private Users teamCaptain;
 
 
     @OneToMany(mappedBy = "team")
     private List<Users> teamMembers = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TeamStatus status;
+
+    @Column(nullable = true)
+    private LocalDateTime disbandedAt;
 
     protected Team() {
     }
@@ -61,6 +70,24 @@ public class Team {
 
     public void setInviteCode(String inviteCode) {
         this.inviteCode = inviteCode;
+    }
+    public TeamStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(TeamStatus status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getDisbandedAt() {
+        return disbandedAt;
+    }
+
+    public void setDisbandedAt(LocalDateTime disbandedAt) {
+        this.disbandedAt = disbandedAt;
+    }
+    public void setTeamId(Long teamId) {
+        this.teamId = teamId;
     }
 
     public void addMember(Users user) {
