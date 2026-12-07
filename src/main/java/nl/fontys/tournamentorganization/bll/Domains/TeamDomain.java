@@ -10,18 +10,24 @@ import java.util.Objects;
 public class TeamDomain {
 
     private Long teamId;
+
     private String teamName;
+
     private UserDomain teamCaptain;
+
     private String inviteCode;
+
     private List<UserDomain> teamMembers;
+
     private TeamStatus status = TeamStatus.Active;
-    private LocalDateTime disbandedAt;
+
+    private LocalDateTime disbandedAt ;
 
     public TeamDomain(Long teamId,
                       String teamName,
                       UserDomain teamCaptain,
                       String inviteCode,
-                      List<UserDomain> teamMembers){
+                      List<UserDomain> teamMembers) {
         this.teamId = teamId;
         this.teamName = teamName;
         this.teamCaptain = teamCaptain;

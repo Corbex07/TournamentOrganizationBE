@@ -3,7 +3,6 @@ package nl.fontys.tournamentorganization.dal.Entities;
 
 import jakarta.persistence.*;
 import nl.fontys.tournamentorganization.bll.enums.TeamStatus;
-import org.springframework.security.core.userdetails.User;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -71,6 +70,7 @@ public class Team {
     public void setInviteCode(String inviteCode) {
         this.inviteCode = inviteCode;
     }
+
     public TeamStatus getStatus() {
         return status;
     }
@@ -86,6 +86,7 @@ public class Team {
     public void setDisbandedAt(LocalDateTime disbandedAt) {
         this.disbandedAt = disbandedAt;
     }
+
     public void setTeamId(Long teamId) {
         this.teamId = teamId;
     }

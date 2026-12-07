@@ -4,7 +4,6 @@ import jakarta.validation.Valid;
 import nl.fontys.tournamentorganization.Api.DTOs.Team.CreateTeamRequestDTO;
 import nl.fontys.tournamentorganization.Api.DTOs.Team.JoinTeamRequestDTO;
 import nl.fontys.tournamentorganization.Api.DTOs.Team.TeamResponseDTO;
-import nl.fontys.tournamentorganization.Api.DTOs.Tournament.CreateTournamentRequestDTO;
 import nl.fontys.tournamentorganization.bll.services.TeamService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +25,7 @@ public class TeamController {
     }
 
     @PostMapping("/join")
-    public ResponseEntity<?> JoinTeam(
+    public ResponseEntity<?> joinTeam(
             @Valid @RequestBody JoinTeamRequestDTO request,
             @AuthenticationPrincipal Jwt jwt) {
         Long userId = Long.valueOf(Objects.requireNonNull(jwt.getSubject()));
@@ -37,7 +36,7 @@ public class TeamController {
     }
 
     @PostMapping
-    public ResponseEntity<?> CreateTeam(
+    public ResponseEntity<?> createTeam(
             @Valid @RequestBody CreateTeamRequestDTO request,
             @AuthenticationPrincipal Jwt jwt) {
         Long userId = Long.valueOf(Objects.requireNonNull(jwt.getSubject()));

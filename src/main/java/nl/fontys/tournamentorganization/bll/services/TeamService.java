@@ -4,28 +4,21 @@ import jakarta.transaction.Transactional;
 import nl.fontys.tournamentorganization.Api.DTOs.Team.CreateTeamRequestDTO;
 import nl.fontys.tournamentorganization.Api.DTOs.Team.JoinTeamRequestDTO;
 import nl.fontys.tournamentorganization.Api.DTOs.Team.TeamResponseDTO;
-import nl.fontys.tournamentorganization.Api.DTOs.Tournament.CreateTournamentRequestDTO;
 import nl.fontys.tournamentorganization.Api.Exceptions.TeamFullException;
 import nl.fontys.tournamentorganization.Api.Exceptions.TeamNotFoundException;
 import nl.fontys.tournamentorganization.Api.Exceptions.UserAlreadyInTeamException;
 import nl.fontys.tournamentorganization.Api.Exceptions.UserNotFoundException;
 import nl.fontys.tournamentorganization.Api.Mappers.TeamDtoMapper;
-import nl.fontys.tournamentorganization.Api.Mappers.UserDtoMapper;
 import nl.fontys.tournamentorganization.bll.Domains.TeamDomain;
-import nl.fontys.tournamentorganization.bll.Domains.TournamentDomain;
 import nl.fontys.tournamentorganization.bll.Domains.UserDomain;
 import nl.fontys.tournamentorganization.bll.enums.TeamStatus;
-import nl.fontys.tournamentorganization.bll.enums.TournamentStatus;
-import nl.fontys.tournamentorganization.dal.Entities.Users;
 import nl.fontys.tournamentorganization.dal.Repositories.Interfaces.TeamRepository;
 import nl.fontys.tournamentorganization.dal.Repositories.Interfaces.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 @Service
 public class TeamService {

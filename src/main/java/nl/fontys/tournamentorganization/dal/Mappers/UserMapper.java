@@ -1,14 +1,11 @@
 package nl.fontys.tournamentorganization.dal.Mappers;
 
-import nl.fontys.tournamentorganization.bll.Domains.TeamDomain;
 import nl.fontys.tournamentorganization.bll.Domains.UserDomain;
 import nl.fontys.tournamentorganization.dal.Entities.Users;
 import org.springframework.stereotype.Component;
 
 @Component
 public class UserMapper {
-
-    private  TeamMapper teamMapper;
 
     public UserDomain toDomain(Users entity) {
         UserDomain domain = new UserDomain(

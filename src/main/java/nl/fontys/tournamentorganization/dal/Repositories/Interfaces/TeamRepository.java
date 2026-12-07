@@ -1,8 +1,6 @@
 package nl.fontys.tournamentorganization.dal.Repositories.Interfaces;
 
 import nl.fontys.tournamentorganization.bll.Domains.TeamDomain;
-import nl.fontys.tournamentorganization.bll.Domains.TournamentDomain;
-
 import java.util.List;
 import java.util.Optional;
 
