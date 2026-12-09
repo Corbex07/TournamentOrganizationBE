@@ -10,6 +10,8 @@ public class UserDomain {
 
     private String passwordHash;
 
+    private Long teamId;
+
     public UserDomain(
             Long id,
             String username,
@@ -62,5 +64,9 @@ public class UserDomain {
     public void setUsername(String username) {
         this.username = username;
     }
+
+    public Long getTeamId() { return teamId; }
+
+    public void setTeamId(Long teamId) { this.teamId = teamId; }
 
 }

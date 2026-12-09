@@ -29,11 +29,11 @@ public class JwtService {
                     .issuer("tournament-organization-api")
                 .audience(List.of("tournament-api"))
                 .issuedAt(now)
-                .expiresAt(now.plus(24, ChronoUnit.HOURS)) //should be lower after refresh tokens are a thing
+                .expiresAt(now.plus(24, ChronoUnit.HOURS))
                 .build();
 
         JwsHeader header = JwsHeader.with(
-                MacAlgorithm.HS256  // surely this is fine right copium
+                MacAlgorithm.HS256
         ).build();
 
         return jwtEncoder.encode(JwtEncoderParameters.from(header, claimsSet)).getTokenValue();

@@ -16,27 +16,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
-    env:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/testdb
-      SPRING_DATASOURCE_USERNAME: test
-      SPRING_DATASOURCE_PASSWORD: test
-
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_DB: testdb
-          POSTGRES_USER: test
-          POSTGRES_PASSWORD: test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     steps:
       - uses: actions/checkout@v4
 
@@ -50,7 +29,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
 
       - name: Build
-        run: ./gradlew build -x test -x checkstyleMain -x checkstyleTest
+        run: ./gradlew assemble
 
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
@@ -97,7 +76,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Run unit tests
+      - name: Run automated tests and generate coverage
         run: ./gradlew clean test jacocoTestReport
 
       - name: Upload SonarQube artifacts
@@ -147,7 +126,6 @@ jobs:
         run: ./gradlew sonar -x test --info --stacktrace -Dsonar.verbose=true
 
   lint:
-    needs: test
     runs-on: ubuntu-latest
 
     steps:
@@ -159,6 +137,9 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Run Checkstyle
         run: ./gradlew checkstyleMain

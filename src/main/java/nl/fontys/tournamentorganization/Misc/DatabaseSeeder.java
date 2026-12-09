@@ -1,10 +1,15 @@
 package nl.fontys.tournamentorganization.Misc;
 
+import nl.fontys.tournamentorganization.bll.enums.TeamStatus;
 import nl.fontys.tournamentorganization.bll.enums.TournamentStatus;
+import nl.fontys.tournamentorganization.dal.Entities.Team;
+import nl.fontys.tournamentorganization.dal.Repositories.Jpa.JpaTeamRepository;
 import nl.fontys.tournamentorganization.dal.Repositories.Jpa.JpaTournamentRepository;
 import nl.fontys.tournamentorganization.dal.Repositories.Jpa.JpaUserRepository;
 import nl.fontys.tournamentorganization.dal.Entities.Tournament;
 import nl.fontys.tournamentorganization.dal.Entities.Users;
+import org.jspecify.annotations.NonNull;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -17,38 +22,45 @@ public class DatabaseSeeder implements CommandLineRunner {
 
     private final JpaUserRepository userRepository;
 
+    private final JpaTeamRepository teamRepository;
+
     private final JpaTournamentRepository tournamentRepository;
 
+    private final PasswordEncoder passwordEncoder;
+
+
     public DatabaseSeeder(
-            JpaUserRepository userRepository,
-            JpaTournamentRepository tournamentRepository) {
+            JpaUserRepository userRepository, JpaTeamRepository teamRepository,
+            JpaTournamentRepository tournamentRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.teamRepository = teamRepository;
         this.tournamentRepository = tournamentRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
-    public void run(String... args) {
+    public void run(String @NonNull ... args) {
 
         if (userRepository.count() > 0) {
             return;
         }
 
         Users organiser1 = new Users(
-                "organiser1",
-                "organiser1@test.com",
-                "password"
+                "testUser1",
+                "test@gmail.com",
+                passwordEncoder.encode("password")
         );
 
         Users organiser2 = new Users(
-                "organiser2",
-                "organiser2@test.com",
-                "password"
+                "testUser2",
+                "test2@gmail.com",
+                passwordEncoder.encode("password")
         );
 
         Users player1 = new Users(
                 "player1",
                 "player1@test.com",
-                "password"
+                passwordEncoder.encode("password")
         );
 
         userRepository.save(organiser1);
@@ -154,5 +166,20 @@ public class DatabaseSeeder implements CommandLineRunner {
                 tournament7,
                 tournament8
         ));
+
+        Team team1 = new Team(
+                "Fontys Esports",
+                "FONTYS1234",
+                player1,
+                List.of()
+        );
+
+        team1.setStatus(TeamStatus.Active);
+
+        teamRepository.save(team1);
+
+        team1.addMember(player1);
+
+        userRepository.save(player1);
     }
 }
