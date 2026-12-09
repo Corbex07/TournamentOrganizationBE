@@ -126,7 +126,6 @@ jobs:
         run: ./gradlew sonar -x test --info --stacktrace -Dsonar.verbose=true
 
   lint:
-    needs: test
     runs-on: ubuntu-latest
 
     steps:
@@ -138,6 +137,9 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Run Checkstyle
         run: ./gradlew checkstyleMain
