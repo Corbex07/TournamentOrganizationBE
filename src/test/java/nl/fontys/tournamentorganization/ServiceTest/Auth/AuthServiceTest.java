@@ -220,9 +220,8 @@ public class AuthServiceTest {
 
         ResponseCookie cookie =  ResponseCookie
                 .from("accessToken", "mock-jwt-token")
-                .domain("localhost")
                 .httpOnly(true)
-                .secure(false)
+                .secure(true)
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(Duration.ofHours(24))
