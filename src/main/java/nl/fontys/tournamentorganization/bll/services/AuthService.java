@@ -86,7 +86,7 @@ public class AuthService {
         ResponseCookie cookie =  ResponseCookie
                 .from("accessToken", token)
                 .httpOnly(true)
-                .secure(true)
+                .secure(false)
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(Duration.ofHours(24))
