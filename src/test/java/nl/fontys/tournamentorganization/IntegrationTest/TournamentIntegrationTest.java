@@ -3,6 +3,7 @@ package nl.fontys.tournamentorganization.IntegrationTest;
 import jakarta.transaction.Transactional;
 import nl.fontys.tournamentorganization.bll.Domains.TournamentDomain;
 import nl.fontys.tournamentorganization.bll.Domains.UserDomain;
+import nl.fontys.tournamentorganization.bll.enums.Roles;
 import nl.fontys.tournamentorganization.bll.enums.TournamentStatus;
 import nl.fontys.tournamentorganization.bll.services.TournamentService;
 import nl.fontys.tournamentorganization.dal.Entities.Tournament;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -67,7 +69,9 @@ class TournamentIntegrationTest {
         // Act
         mockMvc.perform(post("/api/V1/tournaments")
                         .with(jwt().jwt(token ->
-                                token.subject(organiser.getId().toString())))
+                                token.subject(organiser.getId().toString()))
+                                .authorities(new SimpleGrantedAuthority(
+                                        "ROLE_Organiser")))
                         .contentType(String.valueOf(MediaType.APPLICATION_JSON))
                         .content(requestJson))
                 .andExpect(status().isCreated());
@@ -170,7 +174,9 @@ class TournamentIntegrationTest {
         //Act + Assert
         mockMvc.perform(delete("/api/V1/tournaments/{id}", tournamentId)
                         .with(jwt().jwt(token ->
-                         token.subject(organiserId.toString())))).andExpect(status().isNoContent());
+                         token.subject(organiserId.toString()))
+                                .authorities(new SimpleGrantedAuthority(
+                                        "ROLE_Organiser")))).andExpect(status().isNoContent());
 
         Tournament deletedTournament =
                 jpaTournamentRepository.findById(tournamentId)
@@ -210,7 +216,10 @@ class TournamentIntegrationTest {
                         "/api/V1/tournaments/{id}",
                         tournamentId)
                         .with(jwt().jwt(token ->
-                                token.subject(organiser.getId().toString())))
+                                token.subject(organiser.getId().toString()))
+                                .authorities(new SimpleGrantedAuthority(
+                                        "ROLE_Organiser")))
+
                         .contentType(String.valueOf(MediaType.APPLICATION_JSON))
                         .content(requestJson))
                 .andExpect(status().isNoContent());
@@ -247,7 +256,9 @@ class TournamentIntegrationTest {
         // Act + Assert
         mockMvc.perform(post("/api/V1/tournaments")
                         .with(jwt().jwt(token ->
-                                token.subject(organiser.getId().toString())))
+                                token.subject(organiser.getId().toString()))
+                                .authorities(new SimpleGrantedAuthority(
+                                        "ROLE_Organiser")))
                         .contentType(String.valueOf(MediaType.APPLICATION_JSON))
                         .content(requestJson))
                 .andExpect(status().isBadRequest());
@@ -295,7 +306,8 @@ class TournamentIntegrationTest {
                 null,
                 "testorganizer",
                 "organizer@test.com",
-                "password"
+                "password",
+                Roles.Organiser
         );
 
         return userRepository.save(user);

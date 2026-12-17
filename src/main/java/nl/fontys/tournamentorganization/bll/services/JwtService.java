@@ -30,6 +30,7 @@ public class JwtService {
                 .audience(List.of("tournament-api"))
                 .issuedAt(now)
                 .expiresAt(now.plus(24, ChronoUnit.HOURS))
+                .claim("role", userDomain.getRole().name())
                 .build();
 
         JwsHeader header = JwsHeader.with(

@@ -1,5 +1,7 @@
 package nl.fontys.tournamentorganization.bll.Domains;
 
+import nl.fontys.tournamentorganization.bll.enums.Roles;
+
 public class UserDomain {
 
     private Long id;
@@ -11,6 +13,22 @@ public class UserDomain {
     private String passwordHash;
 
     private Long teamId;
+
+    private Roles role = Roles.User;
+
+    public UserDomain(
+            Long id,
+            String username,
+            String email,
+            String passwordHash,
+            Roles role
+    ) {
+        this.id = id;
+        this.username = username;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.role = role;
+    }
 
     public UserDomain(
             Long id,
@@ -68,5 +86,9 @@ public class UserDomain {
     public Long getTeamId() { return teamId; }
 
     public void setTeamId(Long teamId) { this.teamId = teamId; }
+
+    public Roles getRole() { return role; }
+
+    public void setRole(Roles role) { this.role = role; }
 
 }

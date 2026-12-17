@@ -19,6 +19,8 @@ public class UserMapper {
             domain.setTeamId(entity.getTeam().getTeamId());
         }
 
+        domain.setRole(entity.getRole());
+
         return domain;
     }
 
@@ -32,6 +34,8 @@ public class UserMapper {
         if (domain.getId() != null) {
             entity.setId(domain.getId());
         }
+
+        entity.setRole(domain.getRole());
 
         return entity;
     }

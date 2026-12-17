@@ -43,7 +43,8 @@ class AuthenticationIntegrationTest {
             {
                 "username": "testuser",
                 "email": "testuser@example.com",
-                "password": "TestPassword123!"
+                "password": "TestPassword123!",
+                "isOrganiser": "False"
             }
             """;
 

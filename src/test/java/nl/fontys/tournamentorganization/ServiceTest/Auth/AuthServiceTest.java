@@ -120,7 +120,7 @@ public class AuthServiceTest {
     void register_shouldSaveUser_whenCredentialsAreCorrect() {
 
         // Arrange
-        UserRegistrationRequestDTO requestDTO = new UserRegistrationRequestDTO("user", "email", "password");
+        UserRegistrationRequestDTO requestDTO = new UserRegistrationRequestDTO("user", "email", "password", Boolean.FALSE);
 
         when(userRepository.existsByEmail("email"))
                 .thenReturn(Boolean.FALSE);
@@ -152,7 +152,7 @@ public class AuthServiceTest {
     void register_shouldThrowConflict_whenNameIsUsed() {
 
         // Arrange
-        UserRegistrationRequestDTO requestDTO = new UserRegistrationRequestDTO("existingName", "email", "password");
+        UserRegistrationRequestDTO requestDTO = new UserRegistrationRequestDTO("existingName", "email", "password", Boolean.FALSE);
 
         when(userRepository.existsByUsername("existingName"))
                 .thenReturn(Boolean.TRUE);
@@ -179,7 +179,7 @@ public class AuthServiceTest {
     void register_shouldThrowConflict_whenEmailIsUsed() {
 
         // Arrange
-        UserRegistrationRequestDTO requestDTO = new UserRegistrationRequestDTO("user", "existingEmail", "password");
+        UserRegistrationRequestDTO requestDTO = new UserRegistrationRequestDTO("user", "existingEmail", "password", Boolean.FALSE);
 
         when(userRepository.existsByEmail("existingEmail"))
                 .thenReturn(Boolean.TRUE);

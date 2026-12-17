@@ -4,6 +4,7 @@ import nl.fontys.tournamentorganization.Api.DTOs.User.AuthResponseDTO;
 import nl.fontys.tournamentorganization.Api.DTOs.User.UserLoginRequestDTO;
 import nl.fontys.tournamentorganization.Api.DTOs.User.UserRegistrationRequestDTO;
 import nl.fontys.tournamentorganization.bll.Domains.UserDomain;
+import nl.fontys.tournamentorganization.bll.enums.Roles;
 import nl.fontys.tournamentorganization.dal.Repositories.Interfaces.UserRepository;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -51,6 +52,11 @@ public class AuthService {
                 requestDTO.username(),
                 requestDTO.email(),
                 passwordHash
+        );
+        userDomain.setRole(
+                requestDTO.isOrganiser()
+                        ? Roles.Organiser
+                        : Roles.User
         );
 
         userRepository.save(userDomain);

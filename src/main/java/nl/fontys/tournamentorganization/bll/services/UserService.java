@@ -46,7 +46,7 @@ public class UserService {
         return userDtoMapper.toResponseDto(user);
     }
 
-    public UserPrivateResponseDTO getMe(Long userId) {
+    public UserPrivateResponseDTO   getMe(Long userId) {
         UserDomain user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
 

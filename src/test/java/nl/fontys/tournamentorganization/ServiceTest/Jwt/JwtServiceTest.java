@@ -1,9 +1,12 @@
 package nl.fontys.tournamentorganization.ServiceTest.Jwt;
 
 import nl.fontys.tournamentorganization.bll.Domains.UserDomain;
+import nl.fontys.tournamentorganization.bll.enums.Roles;
 import nl.fontys.tournamentorganization.bll.services.JwtService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -28,12 +31,14 @@ public class JwtServiceTest {
     @InjectMocks
     private JwtService jwtService;
 
-    @Test
-    void generateToken_shouldGenerateTokenWithCorrectClaims() {
+    @ParameterizedTest
+    @EnumSource(Roles.class)
+    void generateToken_shouldGenerateTokenWithCorrectClaims(Roles role) {
         // Arrange
         UserDomain user = mock(UserDomain.class);
 
         when(user.getId()).thenReturn(1L);
+        when(user.getRole()).thenReturn(role);
 
         Jwt jwt = Jwt.withTokenValue("test-token")
                 .header("alg", "HS256")
@@ -63,6 +68,8 @@ public class JwtServiceTest {
         assertEquals("tournament-organization-api", claims.getClaim("iss"));
         assertEquals(List.of("tournament-api"), claims.getAudience());
 
+        assertEquals(role.name(), claims.getClaimAsString("role"));
+
         assertNotNull(claims.getIssuedAt());
         assertNotNull(claims.getExpiresAt());
 
@@ -71,7 +78,7 @@ public class JwtServiceTest {
                 Duration.between(claims.getIssuedAt(), claims.getExpiresAt())
         );
 
-        assert header != null;
+        assertNotNull(header);
         assertEquals(MacAlgorithm.HS256, header.getAlgorithm());
     }
 

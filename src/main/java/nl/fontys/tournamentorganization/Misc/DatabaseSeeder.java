@@ -1,5 +1,6 @@
 package nl.fontys.tournamentorganization.Misc;
 
+import nl.fontys.tournamentorganization.bll.enums.Roles;
 import nl.fontys.tournamentorganization.bll.enums.TeamStatus;
 import nl.fontys.tournamentorganization.bll.enums.TournamentStatus;
 import nl.fontys.tournamentorganization.dal.Entities.Team;
@@ -48,19 +49,22 @@ public class DatabaseSeeder implements CommandLineRunner {
         Users organiser1 = new Users(
                 "testUser1",
                 "test@gmail.com",
-                passwordEncoder.encode("password")
+                passwordEncoder.encode("password"),
+                Roles.Organiser
         );
 
         Users organiser2 = new Users(
                 "testUser2",
                 "test2@gmail.com",
-                passwordEncoder.encode("password")
+                passwordEncoder.encode("password"),
+                Roles.Organiser
         );
 
         Users player1 = new Users(
                 "player1",
                 "player1@test.com",
-                passwordEncoder.encode("password")
+                passwordEncoder.encode("password"),
+                Roles.User
         );
 
         userRepository.save(organiser1);
