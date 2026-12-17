@@ -36,7 +36,8 @@ public class CorsConfig {
         // Allowed request headers
         config.setAllowedHeaders(List.of(
                 "Authorization",
-                "Content-Type"
+                "Content-Type",
+                "X-XSRF-TOKEN"
         ));
 
         UrlBasedCorsConfigurationSource source =

@@ -91,7 +91,6 @@ public class AuthService {
 
         ResponseCookie cookie =  ResponseCookie
                 .from("accessToken", token)
-                .domain("localhost")
                 .httpOnly(true)
                 .secure(false)
                 .sameSite("Lax")

@@ -1,5 +1,6 @@
 package nl.fontys.tournamentorganization.IntegrationTest;
 
+import jakarta.servlet.http.Cookie;
 import nl.fontys.tournamentorganization.bll.Domains.TeamDomain;
 import nl.fontys.tournamentorganization.bll.Domains.UserDomain;
 import nl.fontys.tournamentorganization.dal.Repositories.Interfaces.TeamRepository;
@@ -11,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 
@@ -18,6 +20,7 @@ import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -36,6 +39,17 @@ public class TeamIntegrationTest {
     @Autowired
     private UserRepository userRepository;
 
+    private Cookie getCsrfCookie() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/V1/auth/csrf"))
+                .andExpect(status().isNoContent())
+                .andReturn();
+
+        Cookie cookie = result.getResponse().getCookie("XSRF-TOKEN");
+
+        assertNotNull(cookie);
+
+        return cookie;
+    }
 
     @Test
     void shouldCreateTeam() throws Exception {
@@ -138,6 +152,7 @@ public class TeamIntegrationTest {
         // Arrange
         UserDomain captain = createTestUser();
         TeamDomain team = createTestTeam(captain);
+        Cookie csrfCookie = getCsrfCookie();
 
         String requestJson = """
             {
@@ -147,6 +162,8 @@ public class TeamIntegrationTest {
 
         // Act & Assert
         mockMvc.perform(post("/api/V1/team/join")
+                        .cookie(csrfCookie)
+                        .header("X-XSRF-TOKEN", csrfCookie.getValue())
                         .contentType(String.valueOf(MediaType.APPLICATION_JSON))
                         .content(requestJson))
                 .andExpect(status().isUnauthorized());

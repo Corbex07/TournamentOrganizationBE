@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -36,20 +37,37 @@ class AuthenticationIntegrationTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    private Cookie getCsrfCookie() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/V1/auth/csrf"))
+                .andExpect(status().isNoContent())
+                .andReturn();
+
+        Cookie cookie = result.getResponse().getCookie("XSRF-TOKEN");
+
+        assertNotNull(cookie);
+
+        return cookie;
+    }
+
     @Test
     void shouldRegisterUser() throws Exception {
+
+        Cookie csrfCookie = getCsrfCookie();
+
         // Arrange
         String requestJson = """
             {
                 "username": "testuser",
                 "email": "testuser@example.com",
                 "password": "TestPassword123!",
-                "isOrganiser": "False"
+                "isOrganiser": false
             }
             """;
 
         // Act
         mockMvc.perform(post("/api/V1/auth/register")
+                        .cookie(csrfCookie)
+                        .header("X-XSRF-TOKEN", csrfCookie.getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
                 .andExpect(status().isCreated());
@@ -65,6 +83,9 @@ class AuthenticationIntegrationTest {
 
     @Test
     void shouldLoginWithValidCredentials() throws Exception {
+
+        Cookie csrfCookie = getCsrfCookie();
+
         // Arrange
         String rawPassword = "TestPassword123!";
 
@@ -86,6 +107,8 @@ class AuthenticationIntegrationTest {
 
         // Act + Assert
         mockMvc.perform(post("/api/V1/auth/login")
+                        .cookie(csrfCookie)
+                        .header("X-XSRF-TOKEN", csrfCookie.getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson))
                 .andExpect(status().isOk())
@@ -95,6 +118,8 @@ class AuthenticationIntegrationTest {
 
     @Test
     void shouldRejectLoginInvalidCredentials() throws Exception {
+
+        Cookie csrfCookie = getCsrfCookie();
         // Arrange
         String rawPassword = "CorrectPassword123!";
 
@@ -116,6 +141,8 @@ class AuthenticationIntegrationTest {
 
         // Act + Assert
         mockMvc.perform(post("/api/V1/auth/login")
+                        .cookie(csrfCookie)
+                        .header("X-XSRF-TOKEN", csrfCookie.getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson))
                 .andExpect(status().isInternalServerError())
@@ -125,6 +152,9 @@ class AuthenticationIntegrationTest {
     @Test
     void shouldAccessProtectedEndpointWithValidJwt()
             throws Exception {
+
+        Cookie csrfCookie = getCsrfCookie();
+
         // Arrange
         String password = "TestPassword123!";
 
@@ -147,6 +177,8 @@ class AuthenticationIntegrationTest {
         // Act
         MvcResult loginResult = mockMvc.perform(
                         post("/api/V1/auth/login")
+                                .cookie(csrfCookie)
+                                .header("X-XSRF-TOKEN", csrfCookie.getValue())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(loginJson))
                 .andExpect(status().isOk())
@@ -166,8 +198,11 @@ class AuthenticationIntegrationTest {
     @Test
     void shouldRejectProtectedEndpointWithoutJwt()
             throws Exception {
+        Cookie csrfCookie = getCsrfCookie();
         // Act + Assert
-        mockMvc.perform(post("/api/V1/tournaments"))
+        mockMvc.perform(post("/api/V1/tournaments")
+                .cookie(csrfCookie)
+                .header("X-XSRF-TOKEN", csrfCookie.getValue()))
                 .andExpect(status().isUnauthorized());
 
     }

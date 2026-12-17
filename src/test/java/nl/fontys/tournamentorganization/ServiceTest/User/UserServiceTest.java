@@ -6,6 +6,7 @@ import nl.fontys.tournamentorganization.Api.DTOs.User.UserUpdateRequestDTO;
 import nl.fontys.tournamentorganization.Api.Exceptions.UserNotFoundException;
 import nl.fontys.tournamentorganization.Api.Mappers.UserDtoMapper;
 import nl.fontys.tournamentorganization.bll.Domains.UserDomain;
+import nl.fontys.tournamentorganization.bll.enums.Roles;
 import nl.fontys.tournamentorganization.bll.services.UserService;
 import nl.fontys.tournamentorganization.dal.Repositories.Interfaces.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -46,7 +47,8 @@ public class UserServiceTest {
                 new UserPrivateResponseDTO(
                         userId,
                         "UpdatedUsername",
-                        "test@example.com"
+                        "test@example.com",
+                        Roles.User
                 );
 
         when(userRepository.findById(userId))
@@ -166,7 +168,7 @@ public class UserServiceTest {
         UserDomain user = mock(UserDomain.class);
 
         UserPrivateResponseDTO expectedResponse =
-                new UserPrivateResponseDTO(1L, "Ziggy", "test@gmail.com");
+                new UserPrivateResponseDTO(1L, "Ziggy", "test@gmail.com", Roles.User);
 
         when(userRepository.findById(userId))
                 .thenReturn(Optional.of(user));

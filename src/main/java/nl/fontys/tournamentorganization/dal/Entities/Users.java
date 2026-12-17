@@ -2,7 +2,6 @@ package nl.fontys.tournamentorganization.dal.Entities;
 
 import jakarta.persistence.*;
 import nl.fontys.tournamentorganization.bll.enums.Roles;
-import nl.fontys.tournamentorganization.bll.enums.TeamStatus;
 
 
 @Entity
