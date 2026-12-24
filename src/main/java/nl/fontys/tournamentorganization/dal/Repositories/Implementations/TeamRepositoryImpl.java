@@ -79,4 +79,9 @@ public class TeamRepositoryImpl implements TeamRepository {
                 .toList();
     }
 
+    @Override
+    public Optional<TeamDomain> findByCaptainId(Long userid) {
+        return jpaRepository.findByCaptainId(userid).map(teamMapper::toDomain);
+    }
+
 }

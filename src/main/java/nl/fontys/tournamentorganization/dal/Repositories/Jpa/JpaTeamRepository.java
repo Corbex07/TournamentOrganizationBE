@@ -9,4 +9,6 @@ public interface JpaTeamRepository extends JpaRepository<Team, Long> {
     boolean existsByInviteCode(String code);
 
     Optional<Team> findByInviteCode(String code);
+
+    Optional<Team> findByCaptainId(Long id);
 }

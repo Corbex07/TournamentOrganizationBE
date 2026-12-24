@@ -17,4 +17,8 @@ public interface TeamRepository {
 
     List<TeamDomain> findAll();
 
+    Optional<TeamDomain> findByCaptainId(Long userId);
+
+
+
 }

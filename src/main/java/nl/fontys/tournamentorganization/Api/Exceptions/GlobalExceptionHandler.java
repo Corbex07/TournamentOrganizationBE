@@ -100,6 +100,18 @@ public class GlobalExceptionHandler {
                 .body(problem);
     }
 
+    @ExceptionHandler(TeamInTournamentException.class)
+    public  ResponseEntity<ProblemDetail> handleInTournament(
+            TeamFullException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(problem);
+    }
+
 
 
     @ExceptionHandler(Exception.class)
