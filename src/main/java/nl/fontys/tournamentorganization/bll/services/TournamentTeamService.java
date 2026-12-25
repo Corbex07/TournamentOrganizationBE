@@ -30,12 +30,15 @@ public class TournamentTeamService {
 
     public final TeamRepository teamRepository;
 
+    private final TournamentTeamDtoMapper tournamentTeamDtoMapper;
+
     private static final int MINIMUM_TEAM_SIZE = 5;
 
-    public TournamentTeamService(TournamentTeamRepository tournamentTeamRepository, TournamentRepository tournamentRepository, TeamRepository teamRepository) {
+    public TournamentTeamService(TournamentTeamRepository tournamentTeamRepository, TournamentRepository tournamentRepository, TeamRepository teamRepository, TournamentTeamDtoMapper tournamentTeamDtoMapper) {
         this.tournamentTeamRepository = tournamentTeamRepository;
         this.tournamentRepository = tournamentRepository;
         this.teamRepository = teamRepository;
+        this.tournamentTeamDtoMapper = tournamentTeamDtoMapper;
     }
 
     @Transactional
@@ -71,6 +74,43 @@ public class TournamentTeamService {
                     saved.getRegisteredAt()
             );
         }
+
+    @Transactional
+    public List<TournamentTeamResponseDTO> getTeams(Long tournamentId) {
+
+        if (!tournamentRepository.existsById(tournamentId)) {
+            throw new TournamentNotFoundException(tournamentId);
+        }
+
+        return tournamentTeamRepository.findAllByTournamentId(tournamentId)
+                .stream()
+                .map(tournamentTeamDtoMapper::toResponseDTO)
+                .toList();
+    }
+
+    @Transactional
+    public TournamentTeamResponseDTO getTeam(Long tournamentId, Long teamId) {
+
+        return tournamentTeamRepository
+                .findByTournamentIdAndTeamId(tournamentId, teamId)
+                .map(tournamentTeamDtoMapper::toResponseDTO)
+                .orElseThrow(() -> new TournamentTeamNotFoundException(
+                        tournamentId, teamId));
+    }
+
+    @Transactional
+    public void withdrawTeam(Long tournamentId, Long teamId, Long userId) {
+
+        TournamentTeamDomain registration = tournamentTeamRepository
+                .findByTournamentIdAndTeamId(tournamentId, teamId)
+                .orElseThrow(() -> new TournamentTeamNotFoundException(
+                        tournamentId, teamId));
+
+        validateCaptain(registration.getTeam(), userId);
+        validateTournamentOpen(registration.getTournament());
+
+        tournamentTeamRepository.deleteById(registration.getId());
+    }
 
     private void validateCaptain(TeamDomain teamDomain, Long userId) {
         if (!teamDomain.getTeamCaptain().getId().equals(userId)) {

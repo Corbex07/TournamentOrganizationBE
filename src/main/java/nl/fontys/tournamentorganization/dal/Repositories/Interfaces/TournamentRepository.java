@@ -17,4 +17,6 @@ public interface TournamentRepository {
     TournamentDomain save(TournamentDomain tournament);
 
     void deleteById(Long id);
+
+    Boolean existsById(Long id);
 }

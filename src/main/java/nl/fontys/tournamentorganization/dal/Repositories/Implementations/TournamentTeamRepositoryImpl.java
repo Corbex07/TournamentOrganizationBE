@@ -28,7 +28,7 @@ public class TournamentTeamRepositoryImpl implements TournamentTeamRepository {
     }
 
     @Override
-    public List<TournamentTeamDomain> findAllByTournament_Id(Long tournamentId) {
+    public List<TournamentTeamDomain> findAllByTournamentId(Long tournamentId) {
         return jpaRepository.findAllByTournament_Id(tournamentId).stream()
                 .map(tournamentTeamMapper::toDomain)
                 .toList();
@@ -40,7 +40,7 @@ public class TournamentTeamRepositoryImpl implements TournamentTeamRepository {
     }
 
     @Override
-    public Optional<TournamentTeamDomain> findByTournament_IdAndTeam_Id(Long tournamentId, Long teamId) {
+    public Optional<TournamentTeamDomain> findByTournamentIdAndTeamId(Long tournamentId, Long teamId) {
         return jpaRepository.findByTournament_IdAndTeam_Id(tournamentId, teamId )
                 .map(tournamentTeamMapper::toDomain);
     }
@@ -53,5 +53,10 @@ public class TournamentTeamRepositoryImpl implements TournamentTeamRepository {
         TournamentTeam saved = jpaRepository.save(entity);
 
         return tournamentTeamMapper.toDomain(saved);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        jpaRepository.deleteById(id);
     }
 }

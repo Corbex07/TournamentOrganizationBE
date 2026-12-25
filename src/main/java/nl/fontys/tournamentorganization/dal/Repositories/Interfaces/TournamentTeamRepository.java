@@ -11,13 +11,15 @@ public interface TournamentTeamRepository {
     boolean existsByTournamentIdAndTeamId(
             Long tournamentId, Long teamId);
 
-    List<TournamentTeamDomain> findAllByTournament_Id(
+    List<TournamentTeamDomain> findAllByTournamentId(
             Long tournamentId);
 
     long countByTournamentId(Long tournamentId);
 
-    Optional<TournamentTeamDomain> findByTournament_IdAndTeam_Id(
+    Optional<TournamentTeamDomain> findByTournamentIdAndTeamId(
             Long tournamentId, Long teamId);
 
     TournamentTeamDomain save(TournamentTeamDomain tournamentTeamDomain);
+
+    void deleteById(Long id);
 }

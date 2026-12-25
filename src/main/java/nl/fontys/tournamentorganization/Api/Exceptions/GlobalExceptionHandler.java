@@ -148,6 +148,18 @@ public class GlobalExceptionHandler {
                 .body(problem);
     }
 
+    @ExceptionHandler(TournamentTeamNotFoundException.class)
+    public  ResponseEntity<ProblemDetail> handleNotFound(
+            TournamentTeamNotFoundException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(problem);
+    }
+
 
 
     @ExceptionHandler(Exception.class)

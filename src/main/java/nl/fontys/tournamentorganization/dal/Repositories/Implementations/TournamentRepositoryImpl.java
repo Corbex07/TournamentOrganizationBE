@@ -72,4 +72,11 @@ public class TournamentRepositoryImpl implements TournamentRepository {
         jpaRepository.save(entity);
 ;
     }
+
+    @Override
+    public Boolean existsById(Long id) {
+
+        return jpaRepository.existsById(id);
+
+    }
 }
