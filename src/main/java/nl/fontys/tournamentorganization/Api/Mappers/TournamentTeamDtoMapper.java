@@ -9,7 +9,7 @@ import org.mapstruct.Mapping;
 public interface TournamentTeamDtoMapper {
 
     @Mapping(source = "tournament.id", target = "tournamentId")
-    @Mapping(source = "team.id", target = "teamId")
+    @Mapping(source = "team.teamId", target = "teamId")
     @Mapping(source = "team.teamName", target = "teamName")
     TournamentTeamResponseDTO toResponseDTO(TournamentTeamDomain domain);
 }

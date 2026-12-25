@@ -82,7 +82,7 @@ public class TournamentTeamService {
             throw new TournamentNotFoundException(tournamentId);
         }
 
-        return tournamentTeamRepository.findAllByTournamentId(tournamentId)
+        return tournamentTeamRepository.findAllByTournament_Id(tournamentId)
                 .stream()
                 .map(tournamentTeamDtoMapper::toResponseDTO)
                 .toList();
@@ -92,7 +92,7 @@ public class TournamentTeamService {
     public TournamentTeamResponseDTO getTeam(Long tournamentId, Long teamId) {
 
         return tournamentTeamRepository
-                .findByTournamentIdAndTeamId(tournamentId, teamId)
+                .findByTournament_IdAndTeam_Id(tournamentId, teamId)
                 .map(tournamentTeamDtoMapper::toResponseDTO)
                 .orElseThrow(() -> new TournamentTeamNotFoundException(
                         tournamentId, teamId));
@@ -102,7 +102,7 @@ public class TournamentTeamService {
     public void withdrawTeam(Long tournamentId, Long teamId, Long userId) {
 
         TournamentTeamDomain registration = tournamentTeamRepository
-                .findByTournamentIdAndTeamId(tournamentId, teamId)
+                .findByTournament_IdAndTeam_Id(tournamentId, teamId)
                 .orElseThrow(() -> new TournamentTeamNotFoundException(
                         tournamentId, teamId));
 
@@ -125,14 +125,14 @@ public class TournamentTeamService {
     }
 
     private void validateDuplicateRegistration(Long teamId, Long tournamentId) {
-        if (tournamentTeamRepository.existsByTournamentIdAndTeamId(teamId, tournamentId)) {
+        if (tournamentTeamRepository.existsByTournament_IdAndTeam_Id(teamId, tournamentId)) {
             throw new TeamInTournamentException(teamId, tournamentId);
         }
     }
 
     private void validateCapacity(TournamentDomain tournamentDomain) {
         long registeredTeams = tournamentTeamRepository
-                .countByTournamentId(tournamentDomain.getId());
+                .countByTournament_Id(tournamentDomain.getId());
 
         if (registeredTeams >= tournamentDomain.getMaxCapacity()) {
             throw new TournamentFullException(tournamentDomain.getId());

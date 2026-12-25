@@ -80,8 +80,8 @@ public class TeamRepositoryImpl implements TeamRepository {
     }
 
     @Override
-    public Optional<TeamDomain> findByCaptainId(Long userid) {
-        return jpaRepository.findByCaptainId(userid).map(teamMapper::toDomain);
+    public Optional<TeamDomain> findByTeamCaptain_Id(Long userid) {
+        return jpaRepository.findByTeamCaptain_Id(userid).map(teamMapper::toDomain);
     }
 
 }

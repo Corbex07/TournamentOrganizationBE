@@ -8,15 +8,15 @@ import java.util.Optional;
 
 public interface TournamentTeamRepository {
 
-    boolean existsByTournamentIdAndTeamId(
+    boolean existsByTournament_IdAndTeam_Id(
             Long tournamentId, Long teamId);
 
-    List<TournamentTeamDomain> findAllByTournamentId(
+    List<TournamentTeamDomain> findAllByTournament_Id(
             Long tournamentId);
 
-    long countByTournamentId(Long tournamentId);
+    long countByTournament_Id(Long tournamentId);
 
-    Optional<TournamentTeamDomain> findByTournamentIdAndTeamId(
+    Optional<TournamentTeamDomain> findByTournament_IdAndTeam_Id(
             Long tournamentId, Long teamId);
 
     TournamentTeamDomain save(TournamentTeamDomain tournamentTeamDomain);

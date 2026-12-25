@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public interface JpaTournamentTeamRepository extends JpaRepository<TournamentTeam, Long> {
 
-    boolean existsByTournament_IdAndTeam_Id(
+    boolean existsByTournament_IdAndTeam_TeamId(
             Long tournamentId, Long teamId);
 
     List<TournamentTeam> findAllByTournament_Id(
@@ -16,7 +16,7 @@ public interface JpaTournamentTeamRepository extends JpaRepository<TournamentTea
 
     long countByTournament_Id(Long tournamentId);
 
-    Optional<TournamentTeam> findByTournament_IdAndTeam_Id(
+    Optional<TournamentTeam> findByTournament_IdAndTeam_TeamId(
             Long tournamentId, Long teamId);
 }
 

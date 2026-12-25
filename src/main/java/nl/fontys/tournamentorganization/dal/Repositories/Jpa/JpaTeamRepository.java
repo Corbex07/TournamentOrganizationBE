@@ -10,5 +10,5 @@ public interface JpaTeamRepository extends JpaRepository<Team, Long> {
 
     Optional<Team> findByInviteCode(String code);
 
-    Optional<Team> findByCaptainId(Long id);
+    Optional<Team> findByTeamCaptain_Id(Long id);
 }

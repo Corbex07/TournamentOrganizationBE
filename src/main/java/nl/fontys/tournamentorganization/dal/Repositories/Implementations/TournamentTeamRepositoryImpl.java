@@ -23,25 +23,25 @@ public class TournamentTeamRepositoryImpl implements TournamentTeamRepository {
     }
 
     @Override
-    public boolean existsByTournamentIdAndTeamId(Long tournamentId, Long teamId) {
-        return jpaRepository.existsByTournament_IdAndTeam_Id(tournamentId, teamId);
+    public boolean existsByTournament_IdAndTeam_Id(Long tournamentId, Long teamId) {
+        return jpaRepository.existsByTournament_IdAndTeam_TeamId(tournamentId, teamId);
     }
 
     @Override
-    public List<TournamentTeamDomain> findAllByTournamentId(Long tournamentId) {
+    public List<TournamentTeamDomain> findAllByTournament_Id(Long tournamentId) {
         return jpaRepository.findAllByTournament_Id(tournamentId).stream()
                 .map(tournamentTeamMapper::toDomain)
                 .toList();
     }
 
     @Override
-    public long countByTournamentId(Long tournamentId) {
+    public long countByTournament_Id(Long tournamentId) {
         return jpaRepository.countByTournament_Id(tournamentId);
     }
 
     @Override
-    public Optional<TournamentTeamDomain> findByTournamentIdAndTeamId(Long tournamentId, Long teamId) {
-        return jpaRepository.findByTournament_IdAndTeam_Id(tournamentId, teamId )
+    public Optional<TournamentTeamDomain> findByTournament_IdAndTeam_Id(Long tournamentId, Long teamId) {
+        return jpaRepository.findByTournament_IdAndTeam_TeamId(tournamentId, teamId )
                 .map(tournamentTeamMapper::toDomain);
     }
 
