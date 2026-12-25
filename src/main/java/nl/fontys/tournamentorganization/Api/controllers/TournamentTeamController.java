@@ -1,5 +1,8 @@
 package nl.fontys.tournamentorganization.Api.controllers;
 
+import jakarta.validation.Valid;
+import nl.fontys.tournamentorganization.Api.DTOs.Tournament.CreateTournamentRequestDTO;
+import nl.fontys.tournamentorganization.Api.DTOs.TournamentTeam.TournamentTeamRegisterRequestDTO;
 import nl.fontys.tournamentorganization.Api.DTOs.TournamentTeam.TournamentTeamResponseDTO;
 import nl.fontys.tournamentorganization.bll.services.TournamentTeamService;
 import org.springframework.http.HttpStatus;
@@ -25,13 +28,13 @@ public class TournamentTeamController {
     @PostMapping
     public ResponseEntity<TournamentTeamResponseDTO> registerTeam(
             @PathVariable Long tournamentId,
+            @Valid @RequestBody TournamentTeamRegisterRequestDTO request,
             @AuthenticationPrincipal Jwt jwt) {
 
         Long userId = Long.valueOf(Objects.requireNonNull(jwt.getSubject()));
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(tournamentTeamService.registerTeam(
-                        ));
+                .body(tournamentTeamService.registerTeam(request, tournamentId, userId));
     }
 
     @GetMapping

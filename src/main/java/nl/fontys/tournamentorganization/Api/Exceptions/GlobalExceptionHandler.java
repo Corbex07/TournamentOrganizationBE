@@ -112,6 +112,42 @@ public class GlobalExceptionHandler {
                 .body(problem);
     }
 
+    @ExceptionHandler(UserNotCaptainException.class)
+    public  ResponseEntity<ProblemDetail> handleNotCaptain(
+            UserNotCaptainException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.FORBIDDEN,
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(problem);
+    }
+
+    @ExceptionHandler(TournamentNotOpenException.class)
+    public  ResponseEntity<ProblemDetail> handleNotOpen(
+            TournamentNotOpenException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(problem);
+    }
+
+    @ExceptionHandler(TournamentFullException.class)
+    public  ResponseEntity<ProblemDetail> HandleFull(
+            TournamentNotOpenException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(problem);
+    }
+
 
 
     @ExceptionHandler(Exception.class)

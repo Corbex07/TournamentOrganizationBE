@@ -1,4 +1,7 @@
 package nl.fontys.tournamentorganization.Api.DTOs.TournamentTeam;
 
-public class TournamentTeamRegisterRequestDTO {
+public record TournamentTeamRegisterRequestDTO(
+        Long teamId
+
+) {
 }

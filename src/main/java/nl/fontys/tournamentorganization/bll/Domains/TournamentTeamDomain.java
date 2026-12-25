@@ -26,6 +26,15 @@ public class TournamentTeamDomain {
         this.registeredAt = registeredAt;
     }
 
+    public TournamentTeamDomain(
+            TeamDomain team,
+            TournamentDomain tournament,
+            LocalDateTime registeredAt) {
+        this.team = team;
+        this.tournament = tournament;
+        this.registeredAt = registeredAt;
+    }
+
     public Long getId() {
         return id;
     }

@@ -23,7 +23,7 @@ public class TournamentTeamRepositoryImpl implements TournamentTeamRepository {
     }
 
     @Override
-    public boolean existsByTournament_IdAndTeam_Id(Long tournamentId, Long teamId) {
+    public boolean existsByTournamentIdAndTeamId(Long tournamentId, Long teamId) {
         return jpaRepository.existsByTournament_IdAndTeam_Id(tournamentId, teamId);
     }
 
@@ -35,7 +35,7 @@ public class TournamentTeamRepositoryImpl implements TournamentTeamRepository {
     }
 
     @Override
-    public long countByTournament_Id(Long tournamentId) {
+    public long countByTournamentId(Long tournamentId) {
         return jpaRepository.countByTournament_Id(tournamentId);
     }
 

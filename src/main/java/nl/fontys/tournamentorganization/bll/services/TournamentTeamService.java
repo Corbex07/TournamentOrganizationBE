@@ -1,17 +1,24 @@
 package nl.fontys.tournamentorganization.bll.services;
 
+import jakarta.transaction.Transactional;
+import nl.fontys.tournamentorganization.Api.DTOs.TournamentTeam.TournamentTeamRegisterRequestDTO;
 import nl.fontys.tournamentorganization.Api.DTOs.TournamentTeam.TournamentTeamResponseDTO;
-import nl.fontys.tournamentorganization.Api.Exceptions.TeamNotFoundException;
-import nl.fontys.tournamentorganization.Api.Exceptions.TournamentNotFoundException;
+import nl.fontys.tournamentorganization.Api.Exceptions.*;
 import nl.fontys.tournamentorganization.Api.Mappers.TournamentTeamDtoMapper;
 import nl.fontys.tournamentorganization.bll.Domains.TeamDomain;
 import nl.fontys.tournamentorganization.bll.Domains.TournamentDomain;
 import nl.fontys.tournamentorganization.bll.Domains.TournamentTeamDomain;
+import nl.fontys.tournamentorganization.bll.enums.TournamentStatus;
+import nl.fontys.tournamentorganization.dal.Entities.Tournament;
+import nl.fontys.tournamentorganization.dal.Entities.TournamentTeam;
 import nl.fontys.tournamentorganization.dal.Repositories.Interfaces.TeamRepository;
 import nl.fontys.tournamentorganization.dal.Repositories.Interfaces.TournamentRepository;
 import nl.fontys.tournamentorganization.dal.Repositories.Interfaces.TournamentTeamRepository;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.nio.file.AccessDeniedException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -23,6 +30,7 @@ public class TournamentTeamService {
 
     public final TeamRepository teamRepository;
 
+    private static final int MINIMUM_TEAM_SIZE = 5;
 
     public TournamentTeamService(TournamentTeamRepository tournamentTeamRepository, TournamentRepository tournamentRepository, TeamRepository teamRepository) {
         this.tournamentTeamRepository = tournamentTeamRepository;
@@ -30,21 +38,72 @@ public class TournamentTeamService {
         this.teamRepository = teamRepository;
     }
 
+    @Transactional
+    public TournamentTeamResponseDTO registerTeam(
+            TournamentTeamRegisterRequestDTO requestDTO,
+            Long tournamentId,
+            Long userId) {
 
-    public TournamentTeamResponseDTO registerTeam() {
+            TeamDomain teamDomain = teamRepository.findById(requestDTO.teamId())
+                    .orElseThrow(TeamNotFoundException::new);
 
+            validateCaptain(teamDomain, userId);
 
-        tournamentTeamRepository.save();
+            TournamentDomain tournamentDomain = tournamentRepository.findById(tournamentId)
+                    .orElseThrow(() -> new TournamentNotFoundException(tournamentId));
+
+            validateTournamentOpen(tournamentDomain);
+            validateDuplicateRegistration(requestDTO.teamId(), tournamentId);
+            validateCapacity(tournamentDomain);
+            validateTeamSize(teamDomain);
+
+            TournamentTeamDomain tournamentTeamDomain = new TournamentTeamDomain(
+                    teamDomain, tournamentDomain, LocalDateTime.now()
+            );
+
+            TournamentTeamDomain saved = tournamentTeamRepository.save(tournamentTeamDomain);
+
+            return new TournamentTeamResponseDTO(
+                    saved.getId(),
+                    tournamentId,
+                    requestDTO.teamId(),
+                    teamDomain.getTeamName(),
+                    saved.getRegisteredAt()
+            );
+        }
+
+    private void validateCaptain(TeamDomain teamDomain, Long userId) {
+        if (!teamDomain.getTeamCaptain().getId().equals(userId)) {
+            throw new UserNotCaptainException(userId);
+        }
+    }
+
+    private void validateTournamentOpen(TournamentDomain tournamentDomain) {
+        if (tournamentDomain.getTournamentStatus() != TournamentStatus.Open) {
+            throw new TournamentNotOpenException(tournamentDomain.getId());
+        }
+    }
+
+    private void validateDuplicateRegistration(Long teamId, Long tournamentId) {
+        if (tournamentTeamRepository.existsByTournamentIdAndTeamId(teamId, tournamentId)) {
+            throw new TeamInTournamentException(teamId, tournamentId);
+        }
+    }
+
+    private void validateCapacity(TournamentDomain tournamentDomain) {
+        long registeredTeams = tournamentTeamRepository
+                .countByTournamentId(tournamentDomain.getId());
+
+        if (registeredTeams >= tournamentDomain.getMaxCapacity()) {
+            throw new TournamentFullException(tournamentDomain.getId());
+        }
+    }
+
+    private void validateTeamSize(TeamDomain teamDomain) {
+        if (teamDomain.getTeamMembers().size() < MINIMUM_TEAM_SIZE) {
+            throw new InsufficientTeamMembersException(teamDomain.getTeamId());
+        }
+    }
 
 
     }
-
-    public List<TournamentTeamResponseDTO> getTeams(Long tournamentId) {
-    }
-
-    public TournamentTeamResponseDTO getTeam(Long tournamentId, Long teamId) {
-    }
-
-    public void withdrawTeam(Long tournamentId, Long teamId, Long userId) {
-    }
-}
