@@ -66,6 +66,16 @@ public class SecurityConfig {
                                 "/api/V1/auth/csrf"
                         ).permitAll()
 
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/V1/tournaments/*/teams"
+                        ).authenticated()
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/V1/tournaments/*/teams/*"
+                        ).authenticated()
+
                         .requestMatchers("/api/V1/tournaments/**").hasAnyRole("Admin", "Organiser")
                         .anyRequest().authenticated()
                 )

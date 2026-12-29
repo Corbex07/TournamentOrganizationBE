@@ -10,6 +10,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.time.Instant;
 import java.util.List;
 
 @RestControllerAdvice
@@ -102,7 +103,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(TeamInTournamentException.class)
     public  ResponseEntity<ProblemDetail> handleInTournament(
-            TeamFullException ex) {
+            TeamInTournamentException ex) {
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT,
@@ -138,7 +139,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(TournamentFullException.class)
     public  ResponseEntity<ProblemDetail> HandleFull(
-            TournamentNotOpenException ex) {
+            TournamentFullException ex) {
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT,
@@ -151,6 +152,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(TournamentTeamNotFoundException.class)
     public  ResponseEntity<ProblemDetail> handleNotFound(
             TournamentTeamNotFoundException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND,
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(problem);
+    }
+
+    @ExceptionHandler(InsufficientTeamMembersException.class)
+    public  ResponseEntity<ProblemDetail> HandleFull(
+            InsufficientTeamMembersException ex) {
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT,

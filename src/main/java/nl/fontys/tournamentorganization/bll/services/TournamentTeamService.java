@@ -66,13 +66,7 @@ public class TournamentTeamService {
 
             TournamentTeamDomain saved = tournamentTeamRepository.save(tournamentTeamDomain);
 
-            return new TournamentTeamResponseDTO(
-                    saved.getId(),
-                    tournamentId,
-                    requestDTO.teamId(),
-                    teamDomain.getTeamName(),
-                    saved.getRegisteredAt()
-            );
+            return tournamentTeamDtoMapper.toResponseDTO(saved);
         }
 
     @Transactional
@@ -125,7 +119,8 @@ public class TournamentTeamService {
     }
 
     private void validateDuplicateRegistration(Long teamId, Long tournamentId) {
-        if (tournamentTeamRepository.existsByTournament_IdAndTeam_Id(teamId, tournamentId)) {
+        if (tournamentTeamRepository.existsByTournament_IdAndTeam_Id(
+                tournamentId, teamId)) {
             throw new TeamInTournamentException(teamId, tournamentId);
         }
     }
