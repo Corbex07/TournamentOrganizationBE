@@ -4,35 +4,47 @@ import nl.fontys.tournamentorganization.bll.enums.Roles;
 import nl.fontys.tournamentorganization.bll.enums.TeamStatus;
 import nl.fontys.tournamentorganization.bll.enums.TournamentStatus;
 import nl.fontys.tournamentorganization.dal.Entities.Team;
+import nl.fontys.tournamentorganization.dal.Entities.Tournament;
+import nl.fontys.tournamentorganization.dal.Entities.Users;
 import nl.fontys.tournamentorganization.dal.Repositories.Jpa.JpaTeamRepository;
 import nl.fontys.tournamentorganization.dal.Repositories.Jpa.JpaTournamentRepository;
 import nl.fontys.tournamentorganization.dal.Repositories.Jpa.JpaUserRepository;
-import nl.fontys.tournamentorganization.dal.Entities.Tournament;
-import nl.fontys.tournamentorganization.dal.Entities.Users;
-import org.jspecify.annotations.NonNull;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 @Component
+@Profile("test")
 public class DatabaseSeeder implements CommandLineRunner {
 
+    private static final int ORGANISER_COUNT = 3;
+    private static final int TEAM_COUNT = 16;
+    private static final int PLAYERS_PER_TEAM = 5;
+    private static final int TOURNAMENT_COUNT = 10;
+
+    private static final String DEFAULT_PASSWORD = "password";
+
     private final JpaUserRepository userRepository;
-
     private final JpaTeamRepository teamRepository;
-
     private final JpaTournamentRepository tournamentRepository;
-
     private final PasswordEncoder passwordEncoder;
 
+    private final Random random = new Random(42);
 
     public DatabaseSeeder(
-            JpaUserRepository userRepository, JpaTeamRepository teamRepository,
-            JpaTournamentRepository tournamentRepository, PasswordEncoder passwordEncoder) {
+            JpaUserRepository userRepository,
+            JpaTeamRepository teamRepository,
+            JpaTournamentRepository tournamentRepository,
+            PasswordEncoder passwordEncoder
+    ) {
         this.userRepository = userRepository;
         this.teamRepository = teamRepository;
         this.tournamentRepository = tournamentRepository;
@@ -40,150 +52,150 @@ public class DatabaseSeeder implements CommandLineRunner {
     }
 
     @Override
-    public void run(String @NonNull ... args) {
+    @Transactional
+    public void run(String... args) {
 
-        if (userRepository.count() > 0) {
-            return;
+        List<Users> organisers = seedOrganisers();
+        seedTeams();
+        seedTournaments(organisers);
+    }
+
+    private List<Users> seedOrganisers() {
+
+        List<Users> organisers = new ArrayList<>();
+
+        for (int i = 1; i <= ORGANISER_COUNT; i++) {
+
+            Users organiser = getOrCreateUser(
+                    "organiser" + i,
+                    "organiser" + i + "@seed.test",
+                    Roles.Organiser
+            );
+
+            organisers.add(organiser);
         }
 
-        Users organiser1 = new Users(
-                "testUser1",
-                "test@gmail.com",
-                passwordEncoder.encode("password"),
-                Roles.Organiser
-        );
+        return organisers;
+    }
 
-        Users organiser2 = new Users(
-                "testUser2",
-                "test2@gmail.com",
-                passwordEncoder.encode("password"),
-                Roles.Organiser
-        );
+    private void seedTeams() {
 
-        Users player1 = new Users(
-                "player1",
-                "player1@test.com",
-                passwordEncoder.encode("password"),
-                Roles.User
-        );
+        for (int i = 1; i <= TEAM_COUNT; i++) {
 
-        userRepository.save(organiser1);
-        userRepository.save(organiser2);
-        userRepository.save(player1);
+            String teamName = "Seed Team " + i;
 
-        Tournament tournament1 = new Tournament(
-                "Fontys Valorant Cup",
-                organiser1,
-                null,
-                8,
-                LocalDateTime.of(2027, 9, 19, 18, 0),
-                LocalDateTime.of(2027, 9, 20, 18, 0),
-                24,
-                TournamentStatus.Open
-        );
+            boolean exists = teamRepository.findAll()
+                    .stream()
+                    .anyMatch(team ->
+                            team.getTeamName().equals(teamName));
 
-        Tournament tournament2 = new Tournament(
-                "Weekend Warriors Cup",
-                organiser2,
-                "this is a wonderful test",
-                16,
-                LocalDateTime.of(2027, 9, 25, 18, 0),
-                LocalDateTime.of(2027, 9, 26, 18, 0),
-                48,
-                TournamentStatus.Open
-        );
+            if (exists) {
+                continue;
+            }
 
-        Tournament tournament3 = new Tournament(
-                "Benelux Amateur Open",
-                organiser1,
-                null,
-                8,
-                LocalDateTime.of(2027, 10, 2, 20, 0),
-                LocalDateTime.of(2027, 10, 3, 14, 0),
-                24,
-                TournamentStatus.Open
+            List<Users> players = new ArrayList<>();
 
-        );
+            for (int j = 1; j <= PLAYERS_PER_TEAM; j++) {
 
-        Tournament tournament4 = new Tournament(
-                "Friday Night Valorant",
-                organiser2,
-                null,
-                8,
-                LocalDateTime.of(2027, 10, 8, 18, 0),
-                LocalDateTime.of(2027, 10, 8, 20, 0),
-                24,
-                TournamentStatus.Open
-        );
+                String username = "player" + i + "_" + j;
 
-        Tournament tournament5 = new Tournament(
-                "Autumn Clash",
-                organiser1,
-                null,
-                16,
-                LocalDateTime.of(2027, 10, 15, 23, 59),
-                LocalDateTime.of(2027, 10, 17, 13, 0),
-                48,
-                TournamentStatus.Open
-        );
+                Users player = getOrCreateUser(
+                        username,
+                        username + "@seed.test",
+                        Roles.User
+                );
 
-        Tournament tournament6 = new Tournament(
-                "Fontys Esports Championship",
-                organiser2,
-                null,
-                16,
-                LocalDateTime.of(2027, 10, 22, 18, 0),
-                LocalDateTime.of(2027, 10, 23, 12, 0),
-                48,
-                TournamentStatus.Open
-        );
+                players.add(player);
+            }
 
-        Tournament tournament7 = new Tournament(
-                "Halloween Showdown",
-                organiser1,
-                null,
-                8,
-                LocalDateTime.of(2027, 10, 29, 20, 0),
-                LocalDateTime.of(2027, 10, 31, 18, 0),
-                24,
-                TournamentStatus.Open
-        );
+            Users captain = players.getFirst();
 
-        Tournament tournament8 = new Tournament(
-                "Winter Qualifier",
-                organiser2,
-                null,
-                16,
-                LocalDateTime.of(2027, 11, 12, 23, 59),
-                LocalDateTime.of(2027, 11, 14, 14, 0),
-                48,
-                TournamentStatus.Open
-        );
+            Team team = new Team(
+                    teamName,
+                    "SEED" + String.format("%06d", i),
+                    captain,
+                    new ArrayList<>()
+            );
 
-        tournamentRepository.saveAll(List.of(
-                tournament1,
-                tournament2,
-                tournament3,
-                tournament4,
-                tournament5,
-                tournament6,
-                tournament7,
-                tournament8
-        ));
+            team.setStatus(TeamStatus.Active);
 
-        Team team1 = new Team(
-                "Fontys Esports",
-                "FONTYS1234",
-                player1,
-                List.of()
-        );
+            team = teamRepository.save(team);
 
-        team1.setStatus(TeamStatus.Active);
+            for (Users player : players) {
+                team.addMember(player);
+            }
 
-        teamRepository.save(team1);
+            teamRepository.save(team);
+            userRepository.saveAll(players);
+        }
+    }
 
-        team1.addMember(player1);
+    private void seedTournaments(List<Users> organisers) {
 
-        userRepository.save(player1);
+        LocalDateTime now = LocalDateTime.now();
+
+        for (int i = 1; i <= TOURNAMENT_COUNT; i++) {
+
+            String name = "Seed Valorant Cup " + i;
+
+            boolean exists = tournamentRepository.findAll()
+                    .stream()
+                    .anyMatch(tournament ->
+                            tournament.getName().equals(name));
+
+            if (exists) {
+                continue;
+            }
+
+            Users organiser = organisers.get(
+                    (i - 1) % organisers.size()
+            );
+
+            int maxTeams = random.nextBoolean() ? 8 : 16;
+
+            LocalDateTime start = now
+                    .plusDays(i * 3L)
+                    .withHour(18)
+                    .withMinute(0)
+                    .withSecond(0)
+                    .withNano(0);
+
+            LocalDateTime end = start.plusDays(1);
+
+            Tournament tournament = new Tournament(
+                    name,
+                    organiser,
+                    "Automatically generated tournament",
+                    maxTeams,
+                    start,
+                    end,
+                    maxTeams * 3,
+                    TournamentStatus.Open
+            );
+
+            tournamentRepository.save(tournament);
+        }
+    }
+
+    private Users getOrCreateUser(
+            String username,
+            String email,
+            Roles role
+    ) {
+
+        return userRepository.findAll()
+                .stream()
+                .filter(user -> user.getEmail().equals(email))
+                .findFirst()
+                .orElseGet(() -> userRepository.save(
+                        new Users(
+                                username,
+                                email,
+                                passwordEncoder.encode(
+                                        DEFAULT_PASSWORD
+                                ),
+                                role
+                        )
+                ));
     }
 }
